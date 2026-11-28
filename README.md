@@ -3,7 +3,7 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366F1,100:22D3EE&height=200&section=header&text=Shamika%20Keshan&fontSize=42&fontColor=fff&animation=fadeIn&fontAlignY=35&desc=System%20Design%20%E2%80%A2%20Full%20Stack%20%E2%80%A2%20AI%20Integration%20%E2%80%A2%20Cloud&descAlignY=55" width="100%"/>
 
 <a href="https://github.com/keshan-dev">
-  <img src="https://readme-typing-svg.demolab.com/?lines=Designing+systems+that+survive+failure;Full+stack%3A+Spring+Boot+%C2%B7+FastAPI+%C2%B7+React;Integrating+LLMs+that+cite+their+sources;Shipping+to+the+cloud+with+Docker+%26+Terraform&font=Fira+Code&size=20&pause=1500&color=22D3EE&center=true&width=650&height=40" />
+  <img src="https://readme-typing-svg.demolab.com/?lines=Designing+systems+that+survive+failure;Full+stack%3A+Spring+Boot+%C2%B7+FastAPI+%C2%B7+React;Integrating+LLMs+that+cite+their+sources;Cloud-native%3A+Kubernetes+%C2%B7+GitOps+%C2%B7+AWS&font=Fira+Code&size=20&pause=1500&color=22D3EE&center=true&width=650&height=40" />
 </a>
 
 <br/>
@@ -20,7 +20,7 @@
 
 ## 👋 About Me
 
-Software Engineering undergraduate at **NSBM Green University**. I design and build systems **end to end**, from architecture and APIs to AI features and cloud deployment.
+Software Engineering undergraduate at **NSBM Green University**. I design and build systems **end to end**, from architecture and APIs to AI features and cloud-native deployment.
 
 <br/>
 
@@ -35,7 +35,7 @@ Distributed systems that stay correct under failure.
 
 - Saga orchestration · Transactional outbox · CDC
 - Idempotency · Retries · Dead-letter queues
-- Caching · Rate limiting · Load balancing
+- Caching · Rate limiting · Autoscaling
 - Cell-based isolation · Zero-trust identity
 
 </td>
@@ -66,12 +66,12 @@ LLM features you can trust in production.
 <td width="50%" valign="top">
 
 ### ☁️ Cloud & DevOps
-Infrastructure as code, monitored and automated.
+Cloud-native delivery, secured and observable.
 
-- **AWS** with **CDK** + **Terraform**
-- **Docker** · **GitHub Actions** CI/CD
-- **Prometheus** · Alertmanager · **Loki**
-- Load and chaos testing with **k6**
+- **Kubernetes** · **Helm** · **Argo CD** GitOps
+- **AWS** with **Terraform** + **CDK**
+- Canary releases · KEDA autoscaling
+- **OpenTelemetry** · Jaeger · SLO alerts
 
 </td>
 </tr>
@@ -85,10 +85,11 @@ Infrastructure as code, monitored and automated.
 
 | | |
 |:--:|:--|
-| **Languages** | <img src="https://skillicons.dev/icons?i=java,py,ts,js,go" /> |
+| **Languages** | <img src="https://skillicons.dev/icons?i=java,py,go,ts,js" /> |
 | **Full Stack** | <img src="https://skillicons.dev/icons?i=spring,fastapi,nodejs,react" /> |
-| **Data & Messaging** | <img src="https://skillicons.dev/icons?i=postgres,mysql,redis,kafka,rabbitmq" /> |
-| **Cloud & DevOps** | <img src="https://skillicons.dev/icons?i=aws,terraform,docker,nginx,githubactions,prometheus,linux" /> |
+| **Data & Messaging** | <img src="https://skillicons.dev/icons?i=postgres,mysql,redis,kafka,rabbitmq" /> ![OpenSearch](https://img.shields.io/badge/OpenSearch-005EB8?style=for-the-badge&logo=opensearch&logoColor=white) |
+| **Cloud & DevOps** | <img src="https://skillicons.dev/icons?i=kubernetes,docker,aws,terraform,githubactions,prometheus,linux" /> |
+| **Platform** | ![Helm](https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white) ![Argo CD](https://img.shields.io/badge/Argo_CD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white) ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7?style=for-the-badge&logo=opentelemetry&logoColor=white) ![Jaeger](https://img.shields.io/badge/Jaeger-66CFE3?style=for-the-badge&logo=jaeger&logoColor=black) ![eBPF](https://img.shields.io/badge/eBPF-FF6600?style=for-the-badge&logo=ebpf&logoColor=white) |
 | **AI & Automation** | ![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white) ![LLM APIs](https://img.shields.io/badge/LLM_APIs-6366F1?style=for-the-badge) ![n8n](https://img.shields.io/badge/n8n-EA4B71?style=for-the-badge&logo=n8n&logoColor=white) |
 
 </div>
@@ -97,23 +98,65 @@ Infrastructure as code, monitored and automated.
 
 ## 🧩 System Design Spotlight: OrderFlow
 
+**Cloud-native, event-driven order platform**: 5 services, shipped with GitOps on Kubernetes and rebuilt on AWS.
+
 ```mermaid
-flowchart LR
-    C(["Client"]) --> LB["nginx<br/>load balancer"]
-    LB --> O["order-service<br/>saga orchestrator"]
-    O -->|"same transaction"| ODB[("orders_db<br/>+ outbox")]
-    ODB -.->|"Debezium CDC"| K{{"Kafka"}}
-    K <--> INV["inventory-service"]
-    INV --> R[("Redis<br/>atomic stock")]
-    K <--> PAY["payment-service<br/>Go"]
-    K --> SI["search-indexer"] --> OS[("OpenSearch")]
-    O --> MQ{{"RabbitMQ"}} --> NW["notification-worker"] --> S3[("S3")]
+flowchart TB
+    subgraph CICD["CI/CD · GitOps"]
+        direction LR
+        GH["GitHub Actions<br/>test · build · Trivy · cosign"] --> ARGO["Argo CD<br/>Argo Rollouts canary"]
+    end
+    subgraph K8S["Kubernetes"]
+        direction LR
+        GW["Envoy Gateway"] --> O["order-service<br/>saga orchestrator"]
+        O -->|"same transaction"| ODB[("PostgreSQL + outbox<br/>CloudNativePG")]
+        ODB -.->|"Debezium CDC"| K{{"Kafka<br/>Strimzi"}}
+        K <--> INV["inventory-service"]
+        INV --> R[("Redis<br/>Lua reservations")]
+        K <--> PAY["payment-service<br/>Go"]
+        K --> SI["search-indexer"] --> OS[("OpenSearch")]
+        O --> MQ{{"RabbitMQ"}} --> NW["notification-worker"]
+    end
+    subgraph OBS["Observability · Security"]
+        direction LR
+        OT["OpenTelemetry → Jaeger<br/>SLO burn-rate alerts"]
+        EB["eBPF agent<br/>DaemonSet"]
+    end
+    ARGO --> K8S
+    K8S -.-> OBS
 ```
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**⚙️ Kubernetes Operator**<br/>
+Go + Kubebuilder. One custom resource provisions workloads, routing, autoscaling, database, Kafka topics and S3.
+
+</td>
+<td width="33%" valign="top">
+
+**🛡️ eBPF Security Agent**<br/>
+Go + eBPF DaemonSet. Captures process, file and network events per pod and streams them to Kafka for detection.
+
+</td>
+<td width="33%" valign="top">
+
+**☁️ AWS with Terraform**<br/>
+VPC, ECS Fargate + ALB, RDS, ElastiCache, CloudFront + WAF, S3 → SQS → Lambda. Rebuilt in CDK.
+
+</td>
+</tr>
+</table>
 
 <div align="center">
 
-![Requests](https://img.shields.io/badge/Failover_test-6,175_requests_·_0_failed-22C55E?style=flat-square)
-![Reindex](https://img.shields.io/badge/Zero--downtime_reindex-7,032_requests_·_0_failed-22C55E?style=flat-square)
+![Failover](https://img.shields.io/badge/API_failover-6,175_requests_·_0_failed-22C55E?style=flat-square)
+![Reindex](https://img.shields.io/badge/Search_reindex-7,032_requests_·_0_failed-22C55E?style=flat-square)
+![Canary](https://img.shields.io/badge/Canary_releases-auto_rollback-6366F1?style=flat-square)
+![Chaos](https://img.shields.io/badge/Chaos_Mesh-every_failure_path-EC4899?style=flat-square)
+
+[![Repo](https://img.shields.io/badge/View_OrderFlow-181717?style=for-the-badge&logo=github)](https://github.com/keshan-dev/orderflow)
 
 </div>
 
@@ -128,11 +171,11 @@ flowchart LR
 ### 📦 OrderFlow
 ![](https://img.shields.io/badge/System_Design-6366F1?style=flat-square) ![](https://img.shields.io/badge/Cloud-0EA5E9?style=flat-square)
 
-**Event-driven order platform**, 5 services in Python + Go.
+**Cloud-native event-driven order platform** in Python + Go.
 
 ✅ Saga + outbox + idempotent consumers<br/>
-✅ Redis Lua atomic stock reservation<br/>
-✅ Load and chaos tested with k6
+✅ Kubernetes, Argo CD canaries, KEDA<br/>
+✅ Go operator, eBPF agent, AWS Terraform
 
 [![Repo](https://img.shields.io/badge/View_Repo-181717?style=flat-square&logo=github)](https://github.com/keshan-dev/orderflow)
 
